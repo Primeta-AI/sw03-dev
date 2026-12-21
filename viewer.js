@@ -53,14 +53,18 @@ const scale=l=>Math.pow(l.order_per_board_usd/sorted[0].order_per_board_usd,.32)
 const hot=l=>new T.Color(heat[Math.floor(scale(l))]).lerp(new T.Color(heat[Math.ceil(scale(l))]),scale(l)%1)
 const icon=d=>'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'
 window.mountS03Viewer=(container,opt={})=>{
- const host=document.createElement('div');host.style.cssText='height:100%;min-height:610px;display:block;container-type:inline-size';container.append(host)
+ const host=document.createElement('div');host.style.cssText='height:100%;min-height:100%;display:block;container-type:inline-size';container.append(host)
  const root=host.attachShadow({mode:'open'}), $=q=>root.querySelector(q)
- root.innerHTML=`<style>${__CSS__}</style><main><header><strong>pr<i>ı</i>meta</strong><h3>SW24 DEV <b>S03</b></h3>
+ const mobile=()=>host.clientWidth<=1040
+ root.innerHTML=`<style>${__CSS__}</style><main data-pane=board><header><strong>pr<i>ı</i>meta</strong><h3>SW24 DEV <b>S03</b></h3>
+ <div class=paid><small>Order total</small>${paid}</div>
  ${metrics.map(([v,t,note])=>`<div><small>${t}</small>${v}<span>${note}</span></div>`).join('')}</header>
- <section><nav><div>${['Isometric','Top','Bottom','Reset'].map((v,i)=>`<button data-v="${v}">${icon(['M12 2 22 7 12 12 2 7Z M2 7v10l10 5 10-5V7 M12 12v10','M3 3h18v18H3z M7 7h10','M3 3h18v18H3z M7 17h10','M3 11a9 9 0 1 1 2 7 M3 4v7h7'][i])}${v}</button>`).join('')}</div><div><button id=heat><u></u>Cost Heatmap</button><button id=origin><u></u>Origin Map</button><button id=led><u></u>i-dot LED</button></div></nav>
+ <div class=kpis>${metrics.map(([v,t])=>`<span><small>${t}</small>${v}</span>`).join('')}</div>
+ <section><nav><div>${['Isometric','Top','Bottom','Reset'].map((v,i)=>`<button data-v="${v}">${icon(['M12 2 22 7 12 12 2 7Z M2 7v10l10 5 10-5V7 M12 12v10','M3 3h18v18H3z M7 7h10','M3 3h18v18H3z M7 17h10','M3 11a9 9 0 1 1 2 7 M3 4v7h7'][i])}${v==='Isometric'?'<span class=wide>Isometric</span><span class=narrow>Iso</span>':v}</button>`).join('')}</div><div><button id=heat><u></u>Cost Heatmap</button><button id=origin><u></u>Origin Map</button><button id=led><u></u>i-dot LED</button></div></nav>
  <div id=stage></div><div id=tip hidden></div><div id=legend hidden>Line cost / board　${money(sorted.at(-1).order_per_board_usd)} <span></span> ${money(sorted[0].order_per_board_usd)}</div>
  <div id=origins hidden>${swatches.map(([name,c])=>`<span><i style="background:${c}"></i> ${name}</span>`).join('')}</div>
- <footer>${icon('M9 2h6a4 4 0 0 1 4 4v11a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V6a4 4 0 0 1 4-4 M12 6v4')} Drag to rotate　 ·　 Scroll to zoom　 ·　 Right-drag to pan　 ·　 Click to inspect</footer></section>
+ <footer>${icon('M9 2h6a4 4 0 0 1 4 4v11a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V6a4 4 0 0 1 4-4 M12 6v4')}<span class=hint-mouse> Drag to rotate　 ·　 Scroll to zoom　 ·　 Right-drag to pan　 ·　 Click to inspect</span><span class=hint-touch>Drag to rotate · Pinch to zoom · Tap part to inspect</span></footer>
+ <div id=peek hidden><button id=peek-handle aria-label="Expand part details"></button><div class=peek-body><div><small id=peek-sub></small><strong id=peek-title></strong><span id=peek-meta></span></div><div class=peek-actions><button id=peek-more>Full details</button><button id=peek-close>3D Board</button></div></div></div></section>
  <aside><article><h2>Every-Penny Ledger <b>USD</b></h2>
  <div id=bar>${invoice.bar_segments.map(segment=>`<span title="${segment.label} · ${usd(segment.usd)}" style="background:${segment.color};flex:${segment.usd}"></span>`).join('')}</div>
  <div class=charges>${invoice.bar_segments.map((segment,i)=>`<span><span style="color:${segment.color}">●</span> ${segmentNames[i]} ${usd(segment.usd)}</span>`).join('')}
@@ -88,9 +92,11 @@ window.mountS03Viewer=(container,opt={})=>{
  </div>
  <div class=total><span>Parts: <strong>${usd(total)}</strong> (${usd(total/s.boards)}/bd)</span>
  <span>Total Paid: <strong>${paid}</strong> (${perBoard}/bd)</span></div>
- <div id=info hidden></div></aside></main>`
- const input=$('input'),group=$('select'),filter=$('#filter'),list=$('#list'),info=$('#info')
+ <div id=info hidden></div></aside>
+ <nav id=dock><button data-pane=board>3D Board</button><button data-pane=ledger>Ledger · ${paid}</button><button data-pane=inspect>Inspector</button></nav></main>`
+ const input=$('input'),group=$('select'),filter=$('#filter'),list=$('#list'),info=$('#info'),main=$('main')
  const tabButtons=root.querySelectorAll('.tabs button')
+ let pane='board'
  function showInvoice(full){
    $('#parts').hidden=full
    $('#invoice').hidden=!full
@@ -98,6 +104,35 @@ window.mountS03Viewer=(container,opt={})=>{
  }
  tabButtons.forEach((button,i)=>button.onclick=()=>showInvoice(!!i))
  showInvoice(opt.tab==='invoice')
+ function setPane(name){
+   pane=name;main.dataset.pane=name
+   root.querySelectorAll('#dock button').forEach(button=>button.classList.toggle('active',button.dataset.pane===name))
+   if(name==='inspect'){
+     if(selected){info.hidden=false;$('aside').classList.add('inspecting')}
+     else showInspectEmpty()
+   }else if(name==='ledger'){
+     info.hidden=true;$('aside').classList.remove('inspecting')
+   }
+   if(name==='board')requestAnimationFrame(()=>resize())
+ }
+ function showInspectEmpty(){
+   info.hidden=false;$('aside').classList.add('inspecting')
+   info.innerHTML=`<div class=empty-inspect><h2>Inspector</h2><p>Tap a part on the 3D board, or pick a row in the ledger, to inspect cost, origin, and the US-sourced option.</p><button id=empty-board>Open 3D Board</button></div>`
+   $('#empty-board').onclick=()=>setPane('board')
+ }
+ function showPeek(part){
+   const peek=$('#peek')
+   if(!part){peek.hidden=true;return}
+   const {refdes:r,line:l}=part.userData
+   peek.hidden=false
+   $('#peek-sub').textContent=l.subsystem
+   $('#peek-title').textContent=flag(l)+' '+r+' · '+l.mpn
+   $('#peek-meta').textContent=money(l.order_per_board_usd)+'/board · '+usd(l.order_ext_usd)+' line · '+l.origin.status_label
+ }
+ root.querySelectorAll('#dock button').forEach(button=>button.onclick=()=>setPane(button.dataset.pane))
+ $('#peek-more').onclick=$('#peek-handle').onclick=()=>setPane('inspect')
+ $('#peek-close').onclick=()=>select(null)
+ setPane(opt.tab==='invoice'?'ledger':'board')
  function ledger(){
  const byPath=group.value==='us_path'
  const groups={}
@@ -113,7 +148,7 @@ window.mountS03Viewer=(container,opt={})=>{
  const o=l.origin,u=l.us_path
  const detail=(label,value)=>`<div><strong>${label}</strong>${value}</div>`
  const row=(a,b)=>`<div class=pair>${a}<strong>${b}</strong></div>`
- info.hidden=false;info.innerHTML=`<button id=back>←　Every-Penny Ledger <small>Esc</small></button><small style="color:${color(l)}">${l.subsystem}</small><h2>${r} · ${l.mpn}</h2>LCSC　${l.lcsc}
+ info.hidden=false;info.innerHTML=`<button id=back>←　${mobile()?'3D Board':'Every-Penny Ledger'} <small>Esc</small></button><small style="color:${color(l)}">${l.subsystem}</small><h2>${r} · ${l.mpn}</h2>LCSC　${l.lcsc}
  <h3>What it does on S03</h3>${l.purpose}
  <h3>Origin & Supply Chain</h3>
  <b style="color:white;border-left:4px solid ${originColor(l)}">${o.status_label}</b>
@@ -137,7 +172,7 @@ window.mountS03Viewer=(container,opt={})=>{
  ${l.designators.length>1?'<p>One line shared by '+l.designators.join(', ')+'. Derived share per placement ≈ '+money(l.order_per_board_usd/l.designators.length)+'</p>':''}
  <h3>1k volume · per board</h3>${row('JLCPCB',money(l.k1_jlcpcb_per_board_usd))+row('TI direct',l.ti_direct_verified?money(l.k1_ti_direct_per_board_usd):'Same as JLCPCB (no TI-direct price)')}
  <h3>Rev-2 verdict</h3><b>${l.verdict}</b><p>${l.verdict_note}</p>`
- info.scrollTop=0;$('#back').onclick=()=>select(null)
+ info.scrollTop=0;$('#back').onclick=()=>{select(null);if(mobile())setPane('board')}
  }
  const stage=$('#stage'),tip=$('#tip')
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),canvas=renderer.domElement
@@ -147,6 +182,7 @@ window.mountS03Viewer=(container,opt={})=>{
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-30,30,30,-30,.1,300),V=T.Vector3
  cam.position.set(0,100,.01)
  const controls=new OrbitControls(cam,canvas);controls.enableDamping=true;controls.minZoom=.32;controls.maxZoom=24
+ controls.touches.ONE=T.TOUCH.ROTATE;controls.touches.TWO=T.TOUCH.DOLLY_PAN;canvas.style.touchAction='none'
  const key=new T.DirectionalLight(0xfff3df,2.35)
  key.position.set(-35,65,18);key.castShadow=true
  Object.assign(key.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:135});key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.025;key.shadow.radius=3
@@ -381,18 +417,29 @@ window.mountS03Viewer=(container,opt={})=>{
  }
  function active(v){root.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===v))}
  function view(v,instant=false){
- if(v==='Reset'){v='Isometric';selected=null;info.hidden=true;$('aside').classList.remove('inspecting');refresh()}
+ if(v==='Reset'){v='Isometric';selected=null;info.hidden=true;$('aside').classList.remove('inspecting');showPeek(null);refresh()}
  active(v);fly(direction(v),new V(),v==='Isometric'?1:1.19,instant)
  }
  function select(part,instant=false){
- hover=null;selected=part;info.hidden=!part;$('aside').classList.toggle('inspecting',!!part);refresh();tip.hidden=true
- if(!part)return view('Isometric',instant)
- inspect(part.userData);if(host.clientWidth<=1040)info.scrollIntoView({block:"nearest"});active('')
+ hover=null;selected=part;refresh();tip.hidden=true
+ if(!part){
+   info.hidden=true;$('aside').classList.remove('inspecting');showPeek(null)
+   if(mobile()&&pane==='inspect')showInspectEmpty()
+   return view('Isometric',instant)
+ }
+ inspect(part.userData);showPeek(part);active('')
+ if(mobile()){
+   if(pane==='ledger')setPane('inspect')
+   else if(pane!=='inspect')setPane('board')
+   else {$('aside').classList.add('inspecting');info.hidden=false}
+ }else{
+   info.hidden=false;$('aside').classList.add('inspecting')
+ }
  const size=new T.Box3().setFromObject(part).getSize(new V())
  const usb=part.userData.refdes==='J_USB'
  fly(usb?new V(14,13,98):new V(18,92,39),part.position.clone().add(new V(0,size.y*.4,0)),usb?4:Math.min(5,25/Math.max(size.x,size.z)),instant)
  }
- list.onclick=e=>{const b=e.target.closest('button');if(b)select(parts.find(a=>a.userData.refdes===b.dataset.ref))}
+ list.onclick=e=>{const b=e.target.closest('button');if(b){select(parts.find(a=>a.userData.refdes===b.dataset.ref));if(mobile())setPane('inspect')}}
  root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v))
  controls.addEventListener('start',()=>{flight=null;active('')})
  controls.addEventListener('change',()=>dirty=true)
@@ -403,11 +450,24 @@ window.mountS03Viewer=(container,opt={})=>{
  const p=ray.intersectObjects(scene.children).find(i=>i.object.isMesh)?.object.parent
  return parts.includes(p)?p:null
  }
- let down
- canvas.onpointerdown=e=>down=[e.clientX,e.clientY]
- canvas.onclick=e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)select(pick(e))}
+ const pointers=new Set()
+ let tap=null
+ canvas.addEventListener('pointerdown',e=>{
+   pointers.add(e.pointerId)
+   tap=pointers.size===1?{id:e.pointerId,x:e.clientX,y:e.clientY,type:e.pointerType,moved:false}:null
+ })
+ canvas.addEventListener('pointermove',e=>{
+   if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>(tap.type==='touch'?12:5))tap.moved=true
+ })
+ canvas.addEventListener('pointerup',e=>{
+   pointers.delete(e.pointerId)
+   if(tap&&tap.id===e.pointerId&&!tap.moved&&pointers.size===0)select(pick(e))
+   if(pointers.size===0)tap=null
+ })
+ canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);tap=null})
  canvas.onpointerleave=()=>{hover=null;refresh();tip.hidden=true}
  canvas.onpointermove=e=>{
+ if(e.pointerType==='touch')return
  const a=e.buttons||flight?null:pick(e)
  if(hover!==a){hover=a;refresh()}
  canvas.style.cursor=a?'pointer':'grab';tip.hidden=!a
