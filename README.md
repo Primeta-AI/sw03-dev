@@ -14,7 +14,7 @@ python3 -m http.server 8080
 
 Then visit [http://localhost:8080/](http://localhost:8080/). You can also open `index.html` directly in a browser (`file://`).
 
-Drag to rotate, scroll to zoom, right-drag to pan, and click a part to inspect cost, origin, and the US-sourced option. Hash options such as `#tab=invoice`, `#view=top`, or `#select=U1` jump to a view.
+On desktop, drag to rotate, scroll to zoom, right-drag to pan, and click a part to inspect cost, origin, and the US-sourced option. On phones, the viewer uses a compact header, a full-height 3D board, and bottom tabs for **3D Board**, **Ledger**, and **Inspector**. Drag to rotate, pinch to zoom, and tap a part to inspect. Hash options such as `#tab=invoice`, `#view=top`, or `#select=U1` jump to a view.
 
 ## Deploy as a static site
 
@@ -51,7 +51,7 @@ Top-level keys:
 
 ### `viewer.css`
 
-Dark two-column layout: metrics header, WebGL stage, and the right-hand ledger. Includes heatmap legend, origin swatches, invoice receipt, US-option card, and container-query breakpoints for narrower viewports.
+Dark two-column layout: metrics header, WebGL stage, and the right-hand ledger. Includes heatmap legend, origin swatches, invoice receipt, US-option card, and container-query breakpoints that switch phones to a compact header, touch-friendly controls, and bottom-tab / peek-sheet navigation.
 
 ### Rebuilding `index.html`
 
