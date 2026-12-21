@@ -2,11 +2,11 @@ import * as T from 'ifc-three'
 import {OrbitControls} from './vendor/OrbitControls.js'
 import {invoice,us_path_summary as readiness,lines,placements,unpopulated,subsystems,origin_summary as summary,order_summary as s} from './s03_data.json'
 const paths = {
-  already_us: { label: 'Already US', color: '#69dfae' },
-  us_option_verified: { label: 'US Option', color: '#87baff' },
-  us_wafer_only: { label: 'US Wafer', color: '#62dbea' },
-  us_gap: { label: 'US Gap', color: '#ffc36b' },
-  needs_research: { label: 'Unaudited', color: '#b5c1d4' }
+  already_us: { label: 'Already US', color: '#93b87a' },
+  us_option_verified: { label: 'US Option', color: '#c4b49a' },
+  us_wafer_only: { label: 'US Wafer', color: '#a39c91' },
+  us_gap: { label: 'US Gap', color: '#e0b15a' },
+  needs_research: { label: 'Unaudited', color: '#8a847a' }
 }
 const pathOrder = Object.keys(paths)
 const categories = ['verified_us', 'us_fab_possible', 'verified_non_us', 'unverified']
@@ -15,7 +15,7 @@ const originGroup = (l) => groupLabels[categories.indexOf(l.origin.origin_catego
 const flag = (l) => l.origin.primary_flag + (l.origin.origin_category === 'us_fab_possible' ? '/🌏' : '')
 const swatches = [
   ['🇺🇸 US', '#2563eb'], ['🇺🇸/🌏 Multi-site US Fab', '#06b6d4'],
-  ['🇯🇵 Japan', '#f59e0b'], ['🇨🇳 China', '#ef4444'], ['🏳️ Unverified', '#475569']
+  ['🇯🇵 Japan', '#f59e0b'], ['🇨🇳 China', '#ef4444'], ['🏳️ Unverified', '#8a847a']
 ]
 function originColor(l) {
   const { origin_category: category, primary_flag: country } = l.origin
@@ -193,7 +193,7 @@ window.mountS03Viewer=(container,opt={})=>{
  const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'))
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;textures.push(t);return t
  }
- scene.environment=paint(256,128,c=>{c.fillStyle='#4b5261';c.fillRect(0,0,256,128);c.fillStyle='#fff';for(let x of [10,106,181])c.fillRect(x,10,38,55);c.fillStyle='#aaa';c.fillRect(0,85,256,30)})
+ scene.environment=paint(256,128,c=>{c.fillStyle='#3a3732';c.fillRect(0,0,256,128);c.fillStyle='#ece7df';for(let x of [10,106,181])c.fillRect(x,10,38,55);c.fillStyle='#8a847a';c.fillRect(0,85,256,30)})
  scene.environment.mapping=T.EquirectangularReflectionMapping
  const mat=(color,metalness=0,roughness=.58,extra={})=>{const m=new T.MeshStandardMaterial({color,metalness,roughness,...extra});materials.add(m);return m}
  const tin=mat(0xdce0e3,.82,.29),gold=mat(0xffbd49,.76,.28),ink=mat(0x202128),black=mat(0x090a0d),white=mat(0xeae6d9),mold=mat(0x303038),steel=mat(0xa7adb5,.8,.38)
@@ -385,7 +385,7 @@ window.mountS03Viewer=(container,opt={})=>{
  $('#led').classList.toggle('active',led)
  halo.visible=lamp.visible=led;diode.emissive.set(led?0xff6500:0);diode.emissiveIntensity=4
  for(const a of parts){
- const mark=a===selected&&a.userData.refdes==='J_USB'?0:a===hover||a===selected?0xbd4b12:selected&&a.userData.line===selected.userData.line?0x783408:0
+ const mark=a===selected&&a.userData.refdes==='J_USB'?0:a===hover||a===selected?0xc87f4a:selected&&a.userData.line===selected.userData.line?0x6e4528:0
  for(const child of a.children)if(child.isMesh){
  const m=child.material
  m.color.copy(child.base)

@@ -55,6 +55,6 @@ Dark two-column layout: metrics header, WebGL stage, and the right-hand ledger. 
 
 ### Rebuilding `index.html`
 
-`build_viewer.py` checks that the dataset still has 62 placements, 37 lines, and a $252.22 parts total, then bundles `viewer.js` with esbuild, inlines `viewer.css` and the top/bottom PNG textures, and writes `s03_viewer.html`. Copy that file to `index.html` to publish.
+`build_viewer.py` checks that the dataset still has 62 placements, 37 lines, and a $252.22 parts total, then bundles `viewer.js` with esbuild, inlines `viewer.css`, the IBM Plex fonts, and the top/bottom PNG textures, and writes `s03_viewer.html`. Copy that file to `index.html` to publish. The top texture is the component-side mask and silkscreen; the bottom texture is the underside.
 
 A rebuild also needs files that are not in this repository: `vendor/three.core.js`, `vendor/three.module.js`, `vendor/OrbitControls.js`, `vendor/THREE-LICENSE.txt`, `textures/s03_bare_top.png`, `textures/s03_bare_bottom.png`, and esbuild at `/exec-daemon/node_modules/esbuild-wasm/bin/esbuild`. The committed `index.html` already contains the built viewer, so hosting does not need those extras.
