@@ -4,7 +4,7 @@ header,nav,nav div,button,footer,h2,h4,.total,.filters,label,.pair{display:flex;
 header{grid-column:1/-1;padding:0 2vw;border-bottom:1px solid var(--line);background:#11151c}
 header strong{font-size:32px;letter-spacing:-1.6px;margin-right:24px}
 header i{position:relative;font-style:normal}
-header i:before{content:'';position:absolute;background:var(--accent);width:5px;height:5px;border-radius:50%;top:4px;left:2px}
+header i:before{content:'';position:absolute;background:var(--accent);width:5px;height:5px;border-radius:0;top:4px;left:2px}
 header h3{margin:0 auto 0 0;font-size:16px;letter-spacing:.5px;white-space:nowrap}
 b{color:var(--accent);background:#ff804418;border-radius:5px;padding:5px 8px;font-size:12px}
 header div{font-size:21px;font-weight:600;border-left:1px solid var(--line);width:11.8%;padding-left:1vw}
